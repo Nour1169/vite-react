@@ -8,12 +8,6 @@ type ArchiveEvent = {
   description: string;
 };
 
-type AvailableEvent = {
-  id: string;
-  name: string;
-  available: boolean;
-};
-
 const archiveEvents: ArchiveEvent[] = [
   {
     title: 'NIKE × CLIQUE',
@@ -43,47 +37,120 @@ const partners = [
   'GARRINCHA'
 ];
 
-// Voeg pas een evenement toe als registratie daadwerkelijk kan worden verwerkt.
-const availableEvents: AvailableEvent[] = [];
+const registrationOpen = true;
+
+const registrationEndpoint =
+  'https://formsubmit.co/ajax/antwerpclique@outlook.com';
 
 export default function App() {
   const [status, setStatus] = useState('');
-  const openEvents = availableEvents.filter((event) => event.available);
-  const registrationOpen = openEvents.length > 0;
+  const [showPopup, setShowPopup] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     document.title = 'CLIQUE Antwerp — Social Community';
 
-    const elements = document.querySelectorAll<HTMLElement>('.reveal');
+    const elements =
+      document.querySelectorAll<HTMLElement>('.reveal');
 
     if (!('IntersectionObserver' in window)) {
-      elements.forEach((element) => element.classList.add('visible'));
+      elements.forEach((element) =>
+        element.classList.add('visible')
+      );
       return;
     }
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08 });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
 
-    elements.forEach((element) => observer.observe(element));
+    elements.forEach((element) =>
+      observer.observe(element)
+    );
 
     return () => observer.disconnect();
   }, []);
 
-  function handleApply(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (!showPopup) return;
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setShowPopup(false);
+      }
+    }
+
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [showPopup]);
+
+  async function handleApply(
+    event: FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
-    setStatus('Registration is not connected yet. No information was sent.');
+
+    if (isSubmitting || !registrationOpen) return;
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    setIsSubmitting(true);
+    setStatus('');
+
+    try {
+      const response = await fetch(
+        registrationEndpoint,
+        {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json'
+          },
+          body: formData
+        }
+      );
+
+      const result = await response.json();
+
+      if (
+        !response.ok ||
+        (result.success !== true &&
+          result.success !== 'true')
+      ) {
+        throw new Error('Registration failed');
+      }
+
+      form.reset();
+      setShowPopup(true);
+
+    } catch {
+      setStatus(
+        'Something went wrong. Please try again in a moment.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <>
+      {/* NAVIGATION */}
+
       <nav className="nav">
-        <a href="#top" aria-label="CLIQUE Antwerp homepage">
+        <a
+          href="#top"
+          aria-label="CLIQUE Antwerp homepage"
+        >
           <img
             className="nav-logo"
             src="/images/clique-logo.png"
@@ -102,7 +169,11 @@ export default function App() {
       <main id="top">
 
         {/* INTRO */}
-        <section className="intro" aria-label="CLIQUE Antwerp">
+
+        <section
+          className="intro"
+          aria-label="CLIQUE Antwerp"
+        >
           <img
             className="intro-logo"
             src="/images/clique-logo.png"
@@ -115,6 +186,7 @@ export default function App() {
         </section>
 
         {/* HERO */}
+
         <section className="hero" id="hero">
           <img
             className="hero-img"
@@ -141,17 +213,20 @@ export default function App() {
         </section>
 
         {/* TICKER */}
+
         <div className="ticker" aria-hidden="true">
           <div className="ticker-inner">
             {[0, 1].map((i) => (
               <span key={i}>
-                YOU&apos;RE ONE CLIQUE AWAY / MORE THAN A RUN / THIS IS ONLY THE BEGINNING{' '}
+                YOU&apos;RE ONE CLIQUE AWAY / MORE THAN A RUN /
+                THIS IS ONLY THE BEGINNING{' '}
               </span>
             ))}
           </div>
         </div>
 
         {/* STORY */}
+
         <section className="section" id="story">
           <div className="section-label">
             01 / THE STORY BEHIND CLIQUE
@@ -168,19 +243,28 @@ export default function App() {
 
           <div className="story-copy reveal">
             <p>
-              What began as a student project turned into something we never imagined.
+              What began as a student project turned into
+              something we never imagined.
             </p>
 
             <p>
-              One idea. A few people. And a belief that bringing people together could lead to something bigger.
+              One idea. A few people. And a belief that
+              bringing people together could lead to
+              something bigger.
             </p>
 
             <p>
-              From our first gatherings to unforgettable experiences with inspiring people and global brands, CLIQUE has grown beyond anything we originally planned.
+              From our first gatherings to unforgettable
+              experiences with inspiring people and global
+              brands, CLIQUE has grown beyond anything we
+              originally planned.
             </p>
 
             <p>
-              We&apos;re not just about running. Not just about events. We&apos;re about the people you meet, the connections you make and the moments that stay with you.
+              We&apos;re not just about running. Not just
+              about events. We&apos;re about the people you
+              meet, the connections you make and the
+              moments that stay with you.
             </p>
 
             <p>
@@ -191,7 +275,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* SELECTED EXPERIENCES — WITHOUT IMAGES */}
+        {/* SELECTED EXPERIENCES */}
+
         <section className="section cream" id="events">
           <div className="section-label">
             02 / OUR ARCHIVE
@@ -209,11 +294,12 @@ export default function App() {
                 key={event.title}
               >
                 <small>
-                  {String(index + 1).padStart(2, '0')} / {event.category}
+                  {String(index + 1).padStart(2, '0')}
+                  {' / '}
+                  {event.category}
                 </small>
 
                 <h3>{event.title}</h3>
-
                 <p>{event.description}</p>
               </article>
             ))}
@@ -221,6 +307,7 @@ export default function App() {
         </section>
 
         {/* PARTNERS */}
+
         <section className="section" id="partners">
           <div className="section-label">
             03 / THE BRANDS WE CONNECT WITH
@@ -232,7 +319,8 @@ export default function App() {
           </h2>
 
           <p className="partners-copy">
-            A selection of brands, collaborators and event hosts we&apos;ve connected with along the way.
+            A selection of brands, collaborators and event
+            hosts we&apos;ve connected with along the way.
           </p>
 
           <div className="brand-wall">
@@ -246,7 +334,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* PRESS — WITHOUT IMAGE */}
+        {/* PRESS */}
+
         <section className="section press" id="press">
           <div className="section-label">
             04 / IN THE SPOTLIGHT
@@ -259,11 +348,15 @@ export default function App() {
           </h2>
 
           <p>
-            Our Clique Hunt transformed Antwerp&apos;s iconic Stadsfeestzaal into an interactive experience with challenges, surprises and €1,000 in prizes.
+            Our Clique Hunt transformed Antwerp&apos;s
+            iconic Stadsfeestzaal into an interactive
+            experience with challenges, surprises and
+            €1,000 in prizes.
           </p>
 
           <p>
-            A moment that brought our community together in a completely different way.
+            A moment that brought our community together
+            in a completely different way.
           </p>
 
           <div className="press-bottom">
@@ -271,27 +364,42 @@ export default function App() {
           </div>
         </section>
 
-        {/* COMMUNITY ACCESS */}
+        {/* REGISTRATION */}
+
         <section className="section cream" id="join">
           <div className="section-label">
             05 / COMMUNITY ACCESS
           </div>
 
           <h2 className="reveal">
-            YOU&apos;RE ONE<br />
-            CLIQUE AWAY.
+            SOCIAL RUN ×<br />
+            LULULEMON.
           </h2>
 
+          <h3 className="registration-subtitle">
+            SILENT DISCO RUN
+          </h3>
+
           <p className="join-intro">
-            Every experience starts with an application. Spots are limited and our team personally selects participants.
+            12 DECEMBER 2026<br />
+            10:00 AM — MEETING TIME<br />
+            10:30 AM — RUN START<br />
+            LULULEMON STORE — MEIR 59, ANTWERP<br />
+            5 KM SOCIAL RUN
+          </p>
+
+          <p className="join-intro">
+            Limited to 50 participants. Apply for your
+            spot and join us for a special edition of
+            our social run.
           </p>
 
           {!registrationOpen && (
-            <div className="notice" id="eventNotice">
-              <strong>NO UPCOMING EVENTS</strong>
-
+            <div className="notice">
+              <strong>REGISTRATION CLOSED</strong>
               <p>
-                Our next experiences are in the making. Registration will open when a new event is announced.
+                Registration for this event is currently
+                closed.
               </p>
             </div>
           )}
@@ -301,33 +409,47 @@ export default function App() {
             id="applyForm"
             onSubmit={handleApply}
           >
-            <select
-              name="event"
-              id="eventSelect"
-              required
-              disabled={!registrationOpen}
-              defaultValue=""
-            >
-              <option value="">
-                {registrationOpen
-                  ? 'SELECT AN EXPERIENCE'
-                  : 'NO EVENTS AVAILABLE'}
-              </option>
 
-              {openEvents.map((event) => (
-                <option value={event.id} key={event.id}>
-                  {event.name}
-                </option>
-              ))}
-            </select>
+            {/* EMAIL SETTINGS */}
+
+            <input
+              type="hidden"
+              name="_subject"
+              value="NEW REGISTRATION — CLIQUE × LULULEMON"
+            />
+
+            <input
+              type="hidden"
+              name="_template"
+              value="table"
+            />
+
+            <input
+              type="hidden"
+              name="event"
+              value="CLIQUE × LULULEMON — SILENT DISCO RUN — 12/12/2026"
+            />
+
+            {/* SPAM PROTECTION */}
+
+            <input
+              type="text"
+              name="_honey"
+              style={{ display: 'none' }}
+              tabIndex={-1}
+              autoComplete="off"
+            />
+
+            {/* PARTICIPANT DETAILS */}
 
             <input
               type="text"
               name="name"
               placeholder="FULL NAME"
               autoComplete="name"
+              aria-label="Full name"
               required
-              disabled={!registrationOpen}
+              disabled={!registrationOpen || isSubmitting}
             />
 
             <input
@@ -335,45 +457,52 @@ export default function App() {
               name="email"
               placeholder="EMAIL ADDRESS"
               autoComplete="email"
+              aria-label="Email address"
               required
-              disabled={!registrationOpen}
+              disabled={!registrationOpen || isSubmitting}
             />
 
             <input
               type="text"
               name="instagram"
               placeholder="INSTAGRAM @HANDLE"
-              disabled={!registrationOpen}
+              aria-label="Instagram handle"
+              disabled={!registrationOpen || isSubmitting}
             />
 
             <input
               type="date"
               name="birthdate"
               aria-label="Date of birth"
-              disabled={!registrationOpen}
+              max={new Date().toISOString().split('T')[0]}
+              disabled={!registrationOpen || isSubmitting}
             />
 
             <label className="consent">
               <input
                 type="checkbox"
                 name="consent"
+                value="Agreed"
                 required
-                disabled={!registrationOpen}
+                disabled={!registrationOpen || isSubmitting}
               />
 
               <span>
-                I agree to the processing of my personal information for this event application.
+                I agree to the processing of my personal
+                information for this event application.
               </span>
             </label>
 
             <button
               id="applyButton"
               type="submit"
-              disabled={!registrationOpen}
+              disabled={isSubmitting || !registrationOpen}
             >
-              {registrationOpen
-                ? 'REQUEST A SPOT ↗'
-                : 'REGISTRATION CURRENTLY CLOSED'}
+              {!registrationOpen
+                ? 'REGISTRATION CLOSED'
+                : isSubmitting
+                  ? 'SENDING YOUR APPLICATION...'
+                  : 'REQUEST A SPOT'}
             </button>
 
             <p id="formStatus" role="status">
@@ -383,7 +512,46 @@ export default function App() {
         </section>
       </main>
 
+      {/* CONFIRMATION POPUP */}
+
+      {showPopup && (
+        <div className="popup-overlay">
+          <div
+            className="registration-popup"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Registration confirmation"
+          >
+            <img
+              src="/images/clique-logo.png"
+              alt="CLIQUE Antwerp"
+              className="popup-logo"
+            />
+
+            <p className="popup-message">
+              Thank you for signing up!
+              <br /><br />
+              We&apos;ve successfully received your
+              application. Expect to hear from us soon.
+            </p>
+
+            <p className="popup-signature">
+              Team CLIQUE
+            </p>
+
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setShowPopup(false)}
+            >
+              CLOSE
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* FOOTER */}
+
       <footer className="footer">
         <div>
           THIS IS ONLY<br />
