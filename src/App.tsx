@@ -33,7 +33,7 @@ const partners = [
   'RED BULL',
   'META',
   'OAKLEY',
-  'RAY-BAN',
+  'RAY BAN',
   'GARRINCHA'
 ];
 
@@ -48,7 +48,7 @@ export default function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    document.title = 'CLIQUE Antwerp — Social Community';
+    document.title = 'CLIQUE Antwerp | Social Community';
 
     const elements =
       document.querySelectorAll<HTMLElement>('.reveal');
@@ -196,7 +196,7 @@ export default function App() {
 
           <div className="hero-content">
             <div className="eyebrow">
-              ANTWERP / BELGIUM — SOCIAL COMMUNITY
+              ANTWERP / BELGIUM / SOCIAL COMMUNITY
             </div>
 
             <h1>
@@ -382,9 +382,9 @@ export default function App() {
 
           <p className="join-intro">
             12 DECEMBER 2026<br />
-            10:00 AM — MEETING TIME<br />
-            10:30 AM — RUN START<br />
-            LULULEMON STORE — MEIR 59, ANTWERP<br />
+            10:00 AM MEETING TIME<br />
+            10:30 AM RUN START<br />
+            LULULEMON STORE, MEIR 59, ANTWERP<br />
             5 KM SOCIAL RUN
           </p>
 
@@ -415,7 +415,7 @@ export default function App() {
             <input
               type="hidden"
               name="_subject"
-              value="NEW REGISTRATION — CLIQUE × LULULEMON"
+              value="NEW REGISTRATION | CLIQUE × LULULEMON"
             />
 
             <input
@@ -427,7 +427,7 @@ export default function App() {
             <input
               type="hidden"
               name="event"
-              value="CLIQUE × LULULEMON — SILENT DISCO RUN — 12/12/2026"
+              value="CLIQUE × LULULEMON | SILENT DISCO RUN | 12/12/2026"
             />
 
             {/* SPAM PROTECTION */}
@@ -561,3 +561,4 @@ export default function App() {
     </>
   );
 }
+
