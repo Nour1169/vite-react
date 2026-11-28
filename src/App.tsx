@@ -1,4 +1,4 @@
-             
+
 import { useEffect, useState, type FormEvent } from 'react';
 import './App.css';
 import { createPortal } from 'react-dom';
@@ -479,21 +479,6 @@ export default function App() {
               disabled={!registrationOpen || isSubmitting}
             />
 
-            <label className="consent">
-              <input
-                type="checkbox"
-                name="consent"
-                value="Agreed"
-                required
-                disabled={!registrationOpen || isSubmitting}
-              />
-
-              <span>
-                I agree to the processing of my personal
-                information for this event application.
-              </span>
-            </label>
-
             <button
               id="applyButton"
               type="submit"
@@ -505,6 +490,26 @@ export default function App() {
                   ? 'SENDING YOUR APPLICATION...'
                   : 'REQUEST A SPOT'}
             </button>
+
+            {/* PRIVACY NOTICE */}
+
+            <p
+              style={{
+                fontSize: '11px',
+                lineHeight: 1.6,
+                fontWeight: 400,
+                opacity: 0.7,
+                marginTop: '10px',
+                marginBottom: '0',
+                textAlign: 'center',
+                textTransform: 'none',
+                letterSpacing: 'normal'
+              }}
+            >
+              Your personal information will only be used
+              to process your application and communicate
+              with you about this event.
+            </p>
 
             <p id="formStatus" role="status">
               {status}
