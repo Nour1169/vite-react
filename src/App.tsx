@@ -1,6 +1,7 @@
-
+             
 import { useEffect, useState, type FormEvent } from 'react';
 import './App.css';
+import { createPortal } from 'react-dom';
 
 type ArchiveEvent = {
   title: string;
@@ -124,16 +125,16 @@ export default function App() {
 
       if (
         !response.ok ||
-        (result.success !== true &&
-          result.success !== 'true')
+        String(result.success).toLowerCase() !== 'true'
       ) {
-        throw new Error('Registration failed');
+        throw new Error('FormSubmit did not confirm the submission');
       }
 
       form.reset();
       setShowPopup(true);
 
-    } catch {
+    } catch (error) {
+      console.error('Registration error:', error);
       setStatus(
         'Something went wrong. Please try again in a moment.'
       );
@@ -514,10 +515,33 @@ export default function App() {
 
       {/* CONFIRMATION POPUP */}
 
-      {showPopup && (
-        <div className="popup-overlay">
+      {showPopup && createPortal(
+        <div
+          className="popup-overlay"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 2147483647,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'rgba(0,0,0,0.8)',
+            padding: 20
+          }}
+        >
           <div
             className="registration-popup"
+            style={{
+              background: '#111',
+              color: '#fff',
+              width: '100%',
+              maxWidth: 460,
+              padding: 30,
+              textAlign: 'center',
+              boxSizing: 'border-box',
+              maxHeight: '90vh',
+              overflowY: 'auto'
+            }}
             role="dialog"
             aria-modal="true"
             aria-label="Registration confirmation"
@@ -526,16 +550,26 @@ export default function App() {
               src="/images/clique-logo.png"
               alt="CLIQUE Antwerp"
               className="popup-logo"
+              style={{
+                width: 110,
+                height: 'auto'
+              }}
             />
 
-            <p className="popup-message">
+            <p
+              className="popup-message"
+              style={{ color: '#fff' }}
+            >
               Thank you for signing up!
               <br /><br />
-              We&apos;ve successfully received your
-              application. Expect to hear from us soon.
+              We have successfully received your registration.
+              We will be in touch soon with further information.
             </p>
 
-            <p className="popup-signature">
+            <p
+              className="popup-signature"
+              style={{ color: '#ccc' }}
+            >
               Team CLIQUE
             </p>
 
@@ -547,7 +581,8 @@ export default function App() {
               CLOSE
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* FOOTER */}
@@ -561,4 +596,3 @@ export default function App() {
     </>
   );
 }
-
